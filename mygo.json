@@ -2,7 +2,7 @@
   "name": "Slope Replay Studio",
   "slug": "slope-replay-studio",
   "identifier": "app.slopereplaystudio",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "out": "build",
   "fileAssociations": [
     { "ext": ["rply"], "name": "Slope Replay", "mimeType": "application/x-slope-replay", "role": "Viewer" }

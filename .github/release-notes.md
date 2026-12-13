@@ -14,11 +14,12 @@ Slope Replay Studio is an unofficial fan project, not affiliated with the makers
 
 The builds are unsigned. On Windows, SmartScreen may ask you to confirm (More info › Run anyway). On macOS, right-click the app and choose Open the first time, or allow it in System Settings › Privacy & Security.
 
-## Changes in 0.1.1
+## Changes in 0.1.2
 
-- Install FFmpeg from Settings › General for the current user. Downloads are verified before installation.
-- Export clips with parallel rendering and GPU color conversion on supported devices.
-- Reuse compressed local scene data on startup and reduce CPU work when preparing GPU frames.
-- Match the portable Windows filename to its checksum entry.
+- Automatically find and remember compatible local Slope Plus 1.3.1 WebGL data at startup.
+- Import meshes, textures and the HUD font directly in Go. Python and UnityPy are no longer required.
+- Skip incompatible files during detection and keep the manual file picker available.
 
-The first game data import uses Python 3.11+ with UnityPy. `SHA256SUMS` lists the files' checksums.
+Game data stays on your computer. Without a compatible local copy, the player uses its outline view.
+
+`SHA256SUMS` lists the checksums for all nine downloads.

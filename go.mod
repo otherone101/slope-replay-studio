@@ -3,7 +3,9 @@ module slope-replay-studio
 go 1.27.5
 
 require (
+	github.com/andybalholm/brotli v1.2.0
 	github.com/egoist/mygo v1.0.0-beta.12
+	github.com/pierrec/lz4/v4 v4.1.22
 	github.com/ulikunitz/xz v0.5.15
 )
 

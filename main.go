@@ -443,15 +443,18 @@ func main() {
 		first, _ = filepath.Abs(flag.Arg(0))
 		a.install(load(first))
 	}
-	if path := bundlePath(a.prefs); path != "" {
-		meshes, err := readBundle(path)
-		if err != nil {
-			log.Print(err)
-			if a.message == "" {
-				a.message = "Could not read the game data: " + firstLine(err.Error())
-			}
+	found := discoverScene(a.prefs.GameData, first)
+	if found.err != nil {
+		log.Print(found.err)
+		if a.message == "" {
+			a.message = "Could not import game data. Use File › Locate Game Data…"
 		}
-		a.useMeshes(meshes)
+	} else if found.meshes != nil {
+		a.useMeshes(found.meshes)
+		if os.Getenv("SLOPE_PLUS_BUNDLE") == "" && found.path != a.prefs.GameData {
+			a.prefs.GameData = found.path
+			a.savePrefs()
+		}
 	}
 	mygo.App.SetOpenFileExtensions("rply")
 	mygo.App.OnOpenFile(func(path string) {

@@ -23,7 +23,12 @@ func testReplay() string {
 // testBundle is the game data the tests read, as the app finds it:
 // SLOPE_PLUS_BUNDLE, else the file the settings remember. Without one,
 // the tests that need it skip.
-func testBundle() string { return bundlePath(loadSettings(settingsPath())) }
+func testBundle() string {
+	if path := os.Getenv("SLOPE_PLUS_BUNDLE"); path != "" {
+		return path
+	}
+	return loadSettings(settingsPath()).GameData
+}
 
 // TestNoReplay checks the app starts without a replay or game data, as a
 // fresh install does, and opens a dropped one.

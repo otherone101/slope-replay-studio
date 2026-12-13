@@ -26,7 +26,6 @@ The packages register `.rply` files with the app, so you can double-click a repl
 Optional extras:
 
 - **Settings › General › Install FFmpeg** downloads a private copy from [FFmpeg-Builds](https://github.com/FFmpeg-Builds/FFmpeg-Builds) on Linux and Windows or [ffmpeg-static](https://github.com/eugeneware/ffmpeg-static) on macOS. Click again to cancel. The app verifies the archive size and SHA-256 before installing just the executable in the `bin` folder beside its settings. No admin access or PATH changes are needed. Remove that executable to return to the FFmpeg on PATH or the operating system encoder.
-- **Python 3.11 or later with UnityPy** to read the game's data (see below).
 
 ## Open a replay
 
@@ -38,19 +37,13 @@ slope-replay-studio "/path/to/a run.rply"
 
 ## Game data
 
-Without game data, the replay is drawn as a simple outline of the track and obstacles. With the game's data file, the app draws the game's own models, textures and HUD font, so the replay looks like it did in the game. The first import saves a losslessly compressed copy of the scene and font in the slope-replay-studio folder in your user cache. Subsequent launches reuse it while the source path, size, timestamp and importer are unchanged. Delete that cache folder to force a fresh import. The source file stays unchanged.
+The app imports the Slope Plus 1.3.1 WebGL models, textures and HUD font directly in Go. No Python installation or network connection is needed.
 
-1. Install Python 3.11 or later, then UnityPy:
+At startup it checks the saved location, then the folder of a replay passed at launch, the executable folder, the working directory, Downloads, Games and the itch app library. It also checks folders with “slope” in their names one level inside Downloads, Games and the itch library. It looks for `SlopePlus1.3.1Web.data.unityweb` or its `.data` variant directly and under `Build`, `web/Build` and `WebGL/Build`.
 
-   ```sh
-   python3 -m pip install UnityPy==1.25.4
-   ```
+The first verified match is remembered. Use **File › Locate Game Data…** for other locations or set `SLOPE_PLUS_BUNDLE` to override detection for one launch. Only the known 1.3.1 WebGL layout is supported. Without a compatible file the player uses its outline view.
 
-   On Windows use `py -m pip install UnityPy==1.25.4`.
-
-2. In the app, choose **File › Locate Game Data…** (also in the in-window Menu) and pick the Slope Plus 1.3.1 WebGL data file, `SlopePlus1.3.1Web.data.unityweb`, from a copy of the game you have.
-
-The app remembers the file. To use another file for one run, set the `SLOPE_PLUS_BUNDLE` environment variable to its path.
+The app caches a compressed scene in the user cache directory under `slope-replay-studio`. Delete that folder to force a fresh import. The original file is read-only.
 
 ## Using the player
 
@@ -149,7 +142,6 @@ Neither renderer antialiases geometry edges. The game itself uses 2× MSAA at it
 ## Limitations
 
 - Only Slope Plus 1.3.1 replays in the format above are supported. Files must have increasing timestamps starting at zero. Files over 128 MiB or over one million samples are refused.
-- Reading game data needs Python and UnityPy (see above).
 - Builds are unsigned.
 
 ## Releases

@@ -3,21 +3,14 @@ package main
 import (
 	"bytes"
 	"compress/gzip"
-	"context"
 	"crypto/sha256"
-	_ "embed"
 	"encoding/binary"
 	"fmt"
 	"io"
 	"math"
 	"os"
-	"os/exec"
 	"path/filepath"
-	"time"
 )
-
-//go:embed unity_reader.py
-var readerSource string
 
 const ballMesh = 41
 
@@ -38,36 +31,18 @@ type mesh struct {
 
 const fontRecord = 0xFFFFFFFF
 
-// bundlePath returns the Slope Plus 1.3.1 WebGL data file to read the
-// game's meshes, textures and HUD font from: SLOPE_PLUS_BUNDLE, else the
-// file chosen with File › Locate Game Data…, else none.
-func bundlePath(c settings) string {
-	if path := os.Getenv("SLOPE_PLUS_BUNDLE"); path != "" {
-		return path
-	}
-	return c.GameData
-}
-
-// pythonCommand returns how to run Python 3 here: python3, or on Windows,
-// where it is often missing, python or the py launcher.
-func pythonCommand() []string {
-	for _, c := range [][]string{{"python3"}, {"python"}, {"py", "-3"}} {
-		if _, err := exec.LookPath(c[0]); err == nil {
-			return c
-		}
-	}
-	return []string{"python3"}
-}
-
 func readBundle(path string) (*meshView, error) {
 	info, err := os.Stat(path)
 	if err != nil {
 		return nil, err
 	}
+	if !info.Mode().IsRegular() {
+		return nil, wrongBuild
+	}
 	dir, err := os.UserCacheDir()
 	var cache string
 	if err == nil {
-		key := sha256.Sum256([]byte(fmt.Sprintf("%s:%d:%d:%s", path, info.Size(), info.ModTime().UnixNano(), readerSource)))
+		key := sha256.Sum256([]byte(fmt.Sprintf("%s:%d:%d:%s", path, info.Size(), info.ModTime().UnixNano(), sceneHash)))
 		cache = filepath.Join(dir, "slope-replay-studio", fmt.Sprintf("%x.gz", key))
 		if data, err := cachedScene(cache); err == nil {
 			if m, err := decodeScene(data); err == nil {
@@ -75,16 +50,8 @@ func readBundle(path string) (*meshView, error) {
 			}
 		}
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
-	defer cancel()
-	python := pythonCommand()
-	cmd := exec.CommandContext(ctx, python[0], append(python[1:], "-P", "-B", "-c", readerSource, path)...)
-	hideWindow(cmd)
-	data, err := cmd.Output()
+	data, err := importScene(path)
 	if err != nil {
-		if e, ok := err.(*exec.ExitError); ok {
-			return nil, fmt.Errorf("reading Unity data: %s", e.Stderr)
-		}
 		return nil, err
 	}
 	m, err := decodeScene(data)
