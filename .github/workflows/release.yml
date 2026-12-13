@@ -1,0 +1,92 @@
+name: Release
+
+# Pushing a tag such as v0.1.0 tests the app, builds it for every platform
+# and publishes a GitHub release with the packages. Running it by hand
+# builds the packages as workflow artifacts without releasing.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go vet ./...
+      # Tests that need a private recording or the game's data skip here.
+      - run: go test ./...
+
+  linux-windows:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Install NSIS for the Windows installer
+        run: sudo apt-get update && sudo apt-get install -y nsis
+      - name: Build
+        run: go tool mygo build -platform linux/amd64,linux/arm64,windows/amd64 -version "${VERSION}"
+        env:
+          VERSION: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '0.0.0-dev' }}
+      - name: Collect packages
+        run: |
+          mkdir dist
+          cp build/linux-*/*.deb build/linux-*/*.rpm build/linux-*/*.tar.gz dist/
+          cp build/windows-amd64/*-setup-*.exe dist/
+          setup=$(basename dist/*-setup-*.exe)
+          version=${setup#slope-replay-studio-setup-}
+          version=${version%-amd64.exe}
+          cp "build/windows-amd64/Slope Replay Studio.exe" "dist/slope-replay-studio-${version}-windows-portable.exe"
+          ls -la dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-windows
+          path: dist/*
+
+  macos:
+    needs: test
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Build
+        run: go tool mygo build -platform darwin/universal -version "${VERSION}"
+        env:
+          VERSION: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '0.0.0-dev' }}
+      - name: Collect packages
+        run: |
+          mkdir dist
+          cp build/darwin-universal/*.dmg dist/
+          ls -la dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: dist/*
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux-windows, macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        run: cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS
+      - name: Publish the release
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "Slope Replay Studio ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}

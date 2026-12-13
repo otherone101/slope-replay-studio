@@ -1,0 +1,8 @@
+
+/replays/
+*.rply
+
+/slope-replay-studio
+/.venv/
+/build/
+*.mp4
