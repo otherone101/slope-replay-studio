@@ -21,7 +21,7 @@ import (
 const sceneEnd = 9343748
 const sceneHash = "6bc15a7bda908950c55fb190e770df519d044a27ee513997970245c41c1267e7"
 
-var wrongBuild = errors.New("expected Slope Plus 1.3.1 WebGL data")
+var wrongBuild = errors.New("expected the official Slope Plus 1.3.1 ZIP or WebGL data")
 
 func importScene(file string) ([]byte, error) {
 	f, err := os.Open(file)
@@ -36,6 +36,8 @@ func importScene(file string) ([]byte, error) {
 	}
 	var src io.Reader = r
 	switch {
+	case string(header[:4]) == "PK\x03\x04":
+		return importGameZip(f)
 	case string(header) == "UnityWebData1.0\x00":
 	case header[0] == 31 && header[1] == 139:
 		z, err := gzip.NewReader(r)
@@ -55,7 +57,7 @@ func importScene(file string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	return sceneRecords(shared, web[240:3379636]), nil
+	return sceneRecords(shared, web[240:3379636], nil), nil
 }
 
 // UnityFS v6 stores an LZ4 directory followed by independently compressed
@@ -115,7 +117,7 @@ var sceneLayout = []struct {
 	{41, 282692, 515, 278016, 768, 15235848, false},
 }
 
-func sceneRecords(shared, resources []byte) []byte {
+func sceneRecords(shared, resources []byte, windowsTextures map[int][]byte) []byte {
 	var out bytes.Buffer
 	put := func(x int) { var b [4]byte; binary.LittleEndian.PutUint32(b[:], uint32(x)); out.Write(b[:]) }
 	for _, m := range sceneLayout {
@@ -127,7 +129,18 @@ func sceneRecords(shared, resources []byte) []byte {
 		} else {
 			put(0)
 		}
-		writeMipChain(&out, shared[m.texture:], m.red)
+		if windowsTextures != nil {
+			// Mesh buffers have identical contents but different base offsets.
+			out.Write(windowsTextures[m.texture])
+			delta := -15111248
+			if m.kind == ballMesh {
+				delta = 334896
+			}
+			m.vertices += delta
+			m.indices += delta
+		} else {
+			writeMipChain(&out, shared[m.texture:], m.red)
+		}
 		data, stride, uv, scale := shared, 20, 12, 1.
 		if m.kind == ballMesh {
 			data, stride, uv, scale = resources, 56, 40, 6
@@ -154,7 +167,11 @@ func sceneRecords(shared, resources []byte) []byte {
 	put(fontSize)
 	put(0)
 	put(0)
-	out.Write(shared[15690112 : 15690112+fontSize])
+	fontOffset := 15690112
+	if windowsTextures != nil {
+		fontOffset = 583424
+	}
+	out.Write(shared[fontOffset : fontOffset+fontSize])
 	return out.Bytes()
 }
 

@@ -25,7 +25,7 @@ func (a *player) locateGameData() {
 	a.reading = make(chan meshResult, 1)
 	go func(ch chan meshResult) {
 		paths, err := mygo.Dialog.Open(mygo.OpenDialogOptions{Title: "Locate Slope Plus 1.3.1 game data",
-			Filters: []mygo.FileFilter{{Name: "Unity WebGL data", Extensions: []string{"unityweb", "data"}}}})
+			Filters: []mygo.FileFilter{{Name: "Slope Plus ZIP or WebGL data", Extensions: []string{"zip", "unityweb", "data"}}}})
 		if err != nil || len(paths) == 0 {
 			ch <- meshResult{err: err}
 			return

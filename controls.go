@@ -278,7 +278,7 @@ func (a *player) draw(p *ui.Painter, r ui.Rect) {
 		label(p, w/2, h/2-12, 22, "Slope Replay Studio", white, true)
 		label(p, w/2, h/2+30, 15, "Drop a .rply replay here, or press "+a.prefs.keyText("open")+" to open one", white, true)
 		if a.meshes == nil {
-			label(p, w/2, h/2+62, 13, "For the game's own look, use File › Locate Game Data… (see the README)", muted, true)
+			label(p, w/2, h/2+62, 13, "Select SlopePlus1.3.1.zip with File › Locate Game Data…", muted, true)
 		}
 		a.drawButton(p, a.buttons(w, h)[0])
 	}

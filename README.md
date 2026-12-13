@@ -37,11 +37,13 @@ slope-replay-studio "/path/to/a run.rply"
 
 ## Game data
 
-The app imports the Slope Plus 1.3.1 WebGL models, textures and HUD font directly in Go. No Python installation or network connection is needed.
+1. Download **SlopePlus1.3.1.zip** from the [creator’s itch.io page](https://coweggs.itch.io/slope-plus). Leave the ZIP in Downloads. There’s no need to extract it or run the game.
+2. Launch or restart Replay Studio. On Windows, macOS and Linux, the player reads the models, textures and HUD font directly from the ZIP without Python.
+3. If the file was renamed or saved elsewhere, use **File › Locate Game Data…** and select the ZIP.
 
-At startup it checks the saved location, then the folder of a replay passed at launch, the executable folder, the working directory, Downloads, Games and the itch app library. It also checks folders with “slope” in their names one level inside Downloads, Games and the itch library. It looks for `SlopePlus1.3.1Web.data.unityweb` or its `.data` variant directly and under `Build`, `web/Build` and `WebGL/Build`.
+The player checks the saved location first, then the folder of a replay passed at launch, the executable folder, the working directory, Downloads, Games and the itch app library. It also checks folders with “slope” in their names one level inside Downloads, Games and the itch library. Existing WebGL imports still work. The player checks for `SlopePlus1.3.1Web.data.unityweb` or its `.data` variant directly and under `Build`, `web/Build` and `WebGL/Build`.
 
-The first verified match is remembered. Use **File › Locate Game Data…** for other locations or set `SLOPE_PLUS_BUNDLE` to override detection for one launch. Only the known 1.3.1 WebGL layout is supported. Without a compatible file the player uses its outline view.
+The player remembers the first verified match. Set `SLOPE_PLUS_BUNDLE` to the ZIP or WebGL file path to override detection for one launch. Only the known 1.3.1 builds are supported. Without a compatible file the player uses its outline view.
 
 The app caches a compressed scene in the user cache directory under `slope-replay-studio`. Delete that folder to force a fresh import. The original file is read-only.
 

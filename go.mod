@@ -7,6 +7,7 @@ require (
 	github.com/egoist/mygo v1.0.0-beta.12
 	github.com/pierrec/lz4/v4 v4.1.22
 	github.com/ulikunitz/xz v0.5.15
+	github.com/woozymasta/bcn v0.8.0
 )
 
 require (

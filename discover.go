@@ -8,7 +8,7 @@ import (
 
 const gameFile = "SlopePlus1.3.1Web.data.unityweb"
 
-// Search only common install locations and known WebGL layouts. Avoid
+// Search only common install locations and known game layouts. Avoid
 // traversing unrelated downloads or recursively walking the home folder.
 func gameRoots(replayPath string) []string {
 	var roots []string
@@ -66,6 +66,9 @@ func discoverScene(saved, replayPath string) meshResult {
 		return found
 	}
 	for _, root := range gameRoots(replayPath) {
+		if found := try(filepath.Join(root, gameZip)); found.meshes != nil {
+			return found
+		}
 		for _, dir := range []string{"", "Build", "web/Build", "WebGL/Build"} {
 			for _, name := range []string{gameFile, strings.TrimSuffix(gameFile, ".unityweb")} {
 				if found := try(filepath.Join(root, dir, name)); found.meshes != nil {
