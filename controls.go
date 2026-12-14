@@ -265,6 +265,7 @@ func (a *player) draw(p *ui.Painter, r ui.Rect) {
 	}
 	a.poll(p)
 	a.fading(p)
+	a.window = a.countFrame(p.Now())
 	if a.run != nil {
 		a.tick(p.Now())
 		if a.playing {
@@ -309,6 +310,20 @@ func (a *player) draw(p *ui.Painter, r ui.Rect) {
 		p.Border(rect(20, h/2-20, w-40, 40), white, 2, 0)
 		label(p, w/2, h/2, 14, msg, white, true)
 	}
+}
+
+// countFrame records a frame the window presents at now and returns how
+// many it presented in the second before it.
+func (a *player) countFrame(now time.Time) int {
+	a.frames++
+	a.recent = append(a.recent, now)
+	cut := now.Add(-time.Second)
+	i := 0
+	for i < len(a.recent) && !a.recent[i].After(cut) {
+		i++
+	}
+	a.recent = a.recent[i:]
+	return len(a.recent)
 }
 
 // scene draws the replay and, unless hidden, the game's HUD over it: on

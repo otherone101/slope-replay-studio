@@ -7,6 +7,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 
@@ -80,7 +81,11 @@ type player struct {
 	onGPU       bool
 	cost, shown float64
 	lastFrame   time.Time
-	bench       *benchStats
+	// frames is how many the window has presented, window how many of
+	// those it drew in the last second, and recent holds their times.
+	frames, window int
+	recent         []time.Time
+	bench          *benchStats
 }
 
 func (a *player) install(r *replay, err error) {
@@ -536,6 +541,22 @@ type benchStats struct {
 	frames       int
 	total, worst float64
 	gpu          bool
+}
+
+// grouped writes n with thousands separators, for the frame count.
+func grouped(n int) string {
+	d := strconv.Itoa(n)
+	if n < 0 {
+		return d
+	}
+	var b strings.Builder
+	for i, c := range d {
+		if i > 0 && (len(d)-i)%3 == 0 {
+			b.WriteByte(',')
+		}
+		b.WriteRune(c)
+	}
+	return b.String()
 }
 
 func stamp(ms float64) string {

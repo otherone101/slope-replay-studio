@@ -363,8 +363,15 @@ func (a *player) settingsPanel(p *ui.Painter, w, h float32) {
 	label(p, b.X+b.W/2, b.Y+b.H-24, 13, "Click a value to change it   ·   Esc  Close", muted, true)
 }
 
-// frameTime shows what drawing the scene costs and how many frames a
-// second the window shows.
+// frameNote tells how many frames the window has presented in the last
+// second and since it opened.
+func (a *player) frameNote() string {
+	return fmt.Sprintf("%s in the last second   ·   %s drawn", grouped(a.window), grouped(a.frames))
+}
+
+// frameTime shows what drawing the scene costs, how many frames a second
+// the window shows, and how many it has presented in the last second and
+// since it opened.
 func (a *player) frameTime(p *ui.Painter, w float32) {
 	where := "CPU"
 	if a.onGPU {
@@ -374,8 +381,9 @@ func (a *player) frameTime(p *ui.Painter, w float32) {
 	if a.shown > 0 {
 		text += fmt.Sprintf("   ·   %.0f fps shown", a.shown)
 	}
+	text += "   ·   " + a.frameNote()
 	l := p.ShapeText(text, s.Of(s.FontSize(13), s.Font(hudFont)), 0)
-	box := rect(w-l.Width-136, 18, l.Width+16, 26)
+	box := rect(max(8, w-l.Width-136), 18, l.Width+16, 26)
 	p.Fill(box, s.RGBA(0, 0, 0, .7), 0)
 	p.Text(l, box.X+8, box.Y+13-l.Height/2, white)
 }

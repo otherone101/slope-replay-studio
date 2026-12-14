@@ -104,7 +104,7 @@ Open Settings with **File › Settings…**, the quick menu or the comma key. Th
 | --- | --- |
 | Renderer | Auto (GPU when the window draws on one), GPU, CPU |
 | Playback rate | Display refresh (default), up to 144, 240, 360 or 500 fps, or unlimited. Rates above the display's refresh take effect at the next launch. On Windows they allow tearing; on macOS the window server still composites once per refresh. On Linux, GTK always paces windows to the display, so playback runs at the display's refresh rate at most. |
-| Frame time | Show how long each frame takes to draw and how many frames a second are shown |
+| Frame time | Show how long each frame takes to draw, how many frames a second are shown, and how many frames the window has presented in the last second and since it opened |
 | Hide controls | After 3, 5 or 10 seconds, or never |
 | Export size | 1280×720, 1920×1080, 2560×1440, 3840×2160 |
 | Export rate | 30, 60, 120, 144 or 240 fps |
