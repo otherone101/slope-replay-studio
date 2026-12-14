@@ -60,3 +60,30 @@ func TestFrameCountDraws(t *testing.T) {
 		t.Fatalf("readout %q does not show %q", note, want)
 	}
 }
+
+// Paused, the last-second count still falls as its frames age out of it.
+func TestPausedCountFalls(t *testing.T) {
+	a := &player{run: saved(t), rate: 4}
+	a.prefs = defaultSettings()
+	a.prefs.FrameTime = "on"
+	u := ui.NewTester(a.view, 1100, 700)
+	defer u.Close()
+	for i := 0; i < 3; i++ {
+		a.panel.Repaint()
+		u.Frame()
+	}
+	if a.frames < 3 || a.window != a.frames {
+		t.Fatalf("counted %d frames, window %d", a.frames, a.window)
+	}
+	before := a.frames
+	u.Advance(1100 * time.Millisecond)
+	if a.frames <= before {
+		t.Fatal("the paused window did not redraw as frames aged out")
+	}
+	if a.window >= before {
+		t.Fatalf("window counted %d of the %d frames before the second passed", a.window, before)
+	}
+	if last := a.recent[len(a.recent)-1]; last.Sub(a.recent[0]) > time.Second {
+		t.Fatal("the window spans more than a second")
+	}
+}

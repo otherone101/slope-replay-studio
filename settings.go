@@ -386,4 +386,13 @@ func (a *player) frameTime(p *ui.Painter, w float32) {
 	box := rect(max(8, w-l.Width-136), 18, l.Width+16, 26)
 	p.Fill(box, s.RGBA(0, 0, 0, .7), 0)
 	p.Text(l, box.X+8, box.Y+13-l.Height/2, white)
+	// The count falls as frames age out of the second, so ask for the
+	// frame that does, or a paused window would show the count it had
+	// when the controls stopped redrawing. Playback asks for every frame
+	// itself.
+	if !a.playing && len(a.recent) > 0 {
+		if d := a.recent[0].Add(time.Second).Sub(p.Now()); d > 0 {
+			p.RepaintAfter(d + time.Millisecond)
+		}
+	}
 }
