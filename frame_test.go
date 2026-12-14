@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"strings"
 	"testing"
 	"time"
@@ -41,8 +42,7 @@ func TestGrouped(t *testing.T) {
 
 // Drawing the window counts its frames, and the readout shows them.
 func TestFrameCountDraws(t *testing.T) {
-	a := &player{run: saved(t), rate: 4}
-	a.prefs = defaultSettings()
+	a := frameTestPlayer()
 	a.prefs.FrameTime = "on"
 	u := ui.NewTester(a.view, 1100, 700)
 	defer u.Close()
@@ -63,8 +63,7 @@ func TestFrameCountDraws(t *testing.T) {
 
 // Paused, the last-second count still falls as its frames age out of it.
 func TestPausedCountFalls(t *testing.T) {
-	a := &player{run: saved(t), rate: 4}
-	a.prefs = defaultSettings()
+	a := frameTestPlayer()
 	a.prefs.FrameTime = "on"
 	u := ui.NewTester(a.view, 1100, 700)
 	defer u.Close()
@@ -85,5 +84,47 @@ func TestPausedCountFalls(t *testing.T) {
 	}
 	if last := a.recent[len(a.recent)-1]; last.Sub(a.recent[0]) > time.Second {
 		t.Fatal("the window spans more than a second")
+	}
+}
+
+func frameTestPlayer() *player {
+	f := frame{score: 1644, fov: 60, spin: quat{w: 1}, look: quat{w: 1}}
+	end := f
+	end.ms = 10000
+	return &player{run: &replay{frames: []frame{f, end}}, rate: 4, prefs: defaultSettings()}
+}
+
+func TestFrameReadoutLeavesHUDClear(t *testing.T) {
+	a := frameTestPlayer()
+	u := ui.NewTester(a.view, 820, 500)
+	defer u.Close()
+	u.Frame()
+	img := u.Image()
+	// At minimum window size the telemetry ends at y=86.
+	hud := bytes.Clone(img.Pix[:86*img.Stride])
+	a.prefs.FrameTime = "on"
+	a.panel.Repaint()
+	u.Frame()
+	if !bytes.Equal(hud, u.Image().Pix[:len(hud)]) {
+		t.Fatal("frame readout covers the replay HUD")
+	}
+}
+
+func TestPausedCountSettles(t *testing.T) {
+	a := frameTestPlayer()
+	a.prefs.FrameTime = "on"
+	a.prefs.HideAfter = "never"
+	u := ui.NewTester(a.view, 820, 500)
+	defer u.Close()
+	for range 10 {
+		a.panel.Repaint()
+		u.Frame()
+		u.Advance(50 * time.Millisecond)
+	}
+	u.Advance(2 * time.Second)
+	before := a.frames
+	u.Advance(3 * time.Second)
+	if draws := a.frames - before; draws != 3 || a.window != 1 {
+		t.Fatalf("idle for three seconds: %d redraws, %d in last second, want 3 and 1", draws, a.window)
 	}
 }

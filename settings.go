@@ -372,7 +372,7 @@ func (a *player) frameNote() string {
 // frameTime shows what drawing the scene costs, how many frames a second
 // the window shows, and how many it has presented in the last second and
 // since it opened.
-func (a *player) frameTime(p *ui.Painter, w float32) {
+func (a *player) frameTime(p *ui.Painter, w, h float32) {
 	where := "CPU"
 	if a.onGPU {
 		where = "GPU"
@@ -381,18 +381,23 @@ func (a *player) frameTime(p *ui.Painter, w float32) {
 	if a.shown > 0 {
 		text += fmt.Sprintf("   ·   %.0f fps shown", a.shown)
 	}
-	text += "   ·   " + a.frameNote()
-	l := p.ShapeText(text, s.Of(s.FontSize(13), s.Font(hudFont)), 0)
-	box := rect(max(8, w-l.Width-136), 18, l.Width+16, 26)
+	// Keep the readout below the telemetry and clear of the centered score.
+	k := min(w/600, h/700)
+	x, y := 10*k, 130*k
+	if a.hidden {
+		y = x
+	}
+	style := s.Of(s.FontSize(13))
+	timing := p.ShapeText(text, style, 0)
+	counts := p.ShapeText(a.frameNote(), style, 0)
+	box := rect(x, y, max(timing.Width, counts.Width)+16, timing.Height+counts.Height+12)
 	p.Fill(box, s.RGBA(0, 0, 0, .7), 0)
-	p.Text(l, box.X+8, box.Y+13-l.Height/2, white)
-	// The count falls as frames age out of the second, so ask for the
-	// frame that does, or a paused window would show the count it had
-	// when the controls stopped redrawing. Playback asks for every frame
-	// itself.
-	if !a.playing && len(a.recent) > 0 {
-		if d := a.recent[0].Add(time.Second).Sub(p.Now()); d > 0 {
-			p.RepaintAfter(d + time.Millisecond)
-		}
+	p.Text(timing, x+8, y+5, white)
+	p.Text(counts, x+8, y+7+timing.Height, white)
+
+	// Expiring each draw individually would replace it with another draw
+	// and repeat the entire burst every second. Sample once per idle second.
+	if !a.playing {
+		p.RepaintAfter(time.Second + time.Millisecond)
 	}
 }

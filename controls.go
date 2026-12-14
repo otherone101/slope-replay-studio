@@ -284,7 +284,7 @@ func (a *player) draw(p *ui.Painter, r ui.Rect) {
 		a.drawButton(p, a.buttons(w, h)[0])
 	}
 	if a.run != nil && a.prefs.FrameTime == "on" {
-		a.frameTime(p, w)
+		a.frameTime(p, w, h)
 	}
 	if a.menuOpen {
 		a.quickMenu(p, w)

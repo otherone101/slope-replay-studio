@@ -14,17 +14,11 @@ Slope Replay Studio is an unofficial fan project, not affiliated with the makers
 
 The builds are unsigned. On Windows, SmartScreen may ask you to confirm (More info › Run anyway). On macOS, right-click the app and choose Open the first time, or allow it in System Settings › Privacy & Security.
 
-## Changes in 0.1.4
+## Changes in 0.1.5
 
-With **Settings › Frame time** shown, the readout now also counts frames: how many the window presented in the last second and how many it has drawn since it opened. The second's count keeps falling while playback is paused, instead of holding the number it had when the controls last redrew.
+With **Settings › Frame time** enabled, the counter now refreshes once a second when paused and idle. Previously, a burst of redraws could repeat indefinitely after you stopped interacting with the window.
 
-`SHA256SUMS` lists checksums for all nine packages.
-
-## Changes in 0.1.3
-
-Replay Studio can now read the official Windows ZIP on Windows, Linux and macOS. Download [Slope Plus from itch.io](https://coweggs.itch.io/slope-plus), leave `SlopePlus1.3.1.zip` in Downloads and launch Replay Studio. You can also select the ZIP through **File › Locate Game Data…**.
-
-No extraction, Python installation or game launch is required. Existing WebGL imports continue to work.
+The readout now uses two lines below the replay telemetry so the score stays visible.
 
 `SHA256SUMS` lists checksums for all nine packages.
 
